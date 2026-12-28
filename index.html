@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BreezeRide — نسخة تجريبية</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b0f17" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      background: #0b0f17;
+      color: #f3f4f6;
+      padding-bottom: 84px;
+    }
+    header {
+      padding: 14px 16px;
+      border-bottom: 1px solid #1f2937;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #111827;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    button {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 600;
+    }
+    button.secondary {
+      background: #1f2937;
+      color: #e5e7eb;
+    }
+    main {
+      padding: 16px;
+      max-width: 720px;
+      margin: auto;
+    }
+    .card {
+      background: #111827;
+      padding: 16px;
+      border-radius: 12px;
+      margin-top: 12px;
+      border: 1px solid #1f2937;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0 12px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      background: #0b0f17;
+      color: #fff;
+      box-sizing: border-box;
+    }
+    .row {
+      padding: 10px 0;
+      border-bottom: 1px solid #1f2937;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #111827;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 6px;
+      border-top: 1px solid #374151;
+      z-index: 100;
+    }
+    .nav button {
+      background: none;
+      color: #9ca3af;
+      padding: 8px 10px;
+    }
+    .nav button.active {
+      color: #3b82f6;
+    }
+  </style>
+</head>
+<body>
+  <header id="roleBar">
+    <button id="role-rider" onclick="switchRole('rider')">راكب</button>
+    <button id="role-driver" class="secondary" onclick="switchRole('driver')">سائق</button>
+    <button id="role-admin" class="secondary" onclick="switchRole('admin')">إدارة</button>
+  </header>
+
+  <main id="app"></main>
+
+  <nav class="nav">
+    <button id="tab-rides" onclick="switchTab('rides')">الرحلات</button>
+    <button id="tab-stats" onclick="switchTab('stats')">الإحصائيات</button>
+    <button id="tab-wallet" onclick="switchTab('wallet')">المحفظة</button>
+    <button id="tab-support" onclick="switchTab('support')">الدعم</button>
+  </nav>
+
+  <script>
+    const state = {
+      role: "rider",
+      activeTab: "rides",
+      rides: JSON.parse(localStorage.getItem("rides") || "[]"),
+      withdrawals: JSON.parse(localStorage.getItem("withdrawals") || "[]"),
+      tickets: JSON.parse(localStorage.getItem("tickets") || "[]")
+    };
+
+    function save() {
+      localStorage.setItem("rides", JSON.stringify(state.rides));
+      localStorage.setItem("withdrawals", JSON.stringify(state.withdrawals));
+      localStorage.setItem("tickets", JSON.stringify(state.tickets));
+    }
+
+    function switchRole(role) {
+      state.role = role;
+      state.activeTab = "rides";
+      render();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      render();
+    }
+
+    function requestRide(e) {
+      e.preventDefault();
+      const pickup = document.getElementById("pickup").value.trim();
+      const dropoff = document.getElementById("dropoff").value.trim();
+      if (!pickup || !dropoff) return;
+      state.rides.push({
+        id: Date.now(),
+        pickup,
+        dropoff,
+        status: "pending",
+        client: "فارس",
+        price: Math.floor(Math.random() * 50) + 20
+      });
+      save();
+      render();
+    }
+
+    function setStatus(id, newStatus) {
+      const ride = state.rides.find(r => r.id === id);
+      if (ride) {
+        ride.status = newStatus;
+        save();
+        render();
+      }
+    }
+
+    function getEarnings() {
+      const earned = state.rides
+        .filter(r => r.status === "completed")
+        .reduce((sum, r) => sum + (r.price || 0), 0);
+      const withdrawn = state.withdrawals
+        .reduce((sum, w) => sum + (w.amount || 0), 0);
+      return Math.max(0, earned - withdrawn);
+    }
+
+    function requestWithdraw() {
+      const available = getEarnings();
+      if (available <= 0) {
+        alert("لا يوجد رصيد متاح للسحب");
+        return;
+      }
+      state.withdrawals.push({
+        id: Date.now(),
+        amount: available,
+        status: "pending"
+      });
+      save();
+      alert("تم تسجيل طلب السحب بنجاح");
+      render();
+    }
+
+    function sendSupportTicket() {
+      const box = document.getElementById("supportMsg");
+      const msg = box ? box.value.trim() : "";
+      if (!msg) {
+        alert("اكتب رسالتك أولاً");
+        return;
+      }
+      state.tickets.push({
+        id: Date.now(),
+        role: state.role,
+        msg,
+        status: "open"
+      });
+      save();
+      alert("تم حفظ تذكرة الدعم بنجاح");
+      render();
+    }
+
+    function updateBars() {
+      ["rider", "driver", "admin"].forEach(r => {
+        const btn = document.getElementById("role-" + r);
+        if (btn) btn.className = state.role === r ? "" : "secondary";
+      });
+      ["rides", "stats", "wallet", "support"].forEach(t => {
+        const btn = document.getElementById("tab-" + t);
+        if (btn) btn.className = state.activeTab === t ? "active" : "";
+      });
+    }
+
+    function render() {
+      updateBars();
+      const el = document.getElementById("app");
+
+      if (state.activeTab === "rides") {
+        if (state.role === "rider") {
+          el.innerHTML = `
+            <div class="card">
+              <h3>طلب رحلة</h3>
+              <form onsubmit="requestRide(event)">
+                <label>نقطة الانطلاق</label>
+                <input id="pickup" required placeholder="مثال: حي العليا" />
+                <label>الوجهة</label>
+                <input id="dropoff" required placeholder="مثال: المطار" />
+                <button type="submit">إرسال الطلب</button>
+              </form>
+            </div>
+            <div class="card">
+              <h4>رحلاتي</h4>
+              ${state.rides.map(r => `
+                <div class="row">
+                  <span>#${r.id} | ${r.pickup} ← ${r.dropoff}</span>
+                  <strong>${r.status}</strong>
+                </div>
+              `).join("") || "لا توجد رحلات"}
+            </div>
+          `;
+        } else if (state.role === "driver") {
+          el.innerHTML = `
+            <div class="card">
+              <h3>طلبات السائق</h3>
+              ${state.rides.map(r => `
+                <div class="row">
+                  <div>
+                    <strong>${r.client}</strong> (${r.pickup} ← ${r.dropoff})
+                    <div>الحالة: ${r.status} | السعر: ${r.price} ر.س</div>
+                  </div>
+                  <div>
+                    ${r.status === "pending" ? `
+                      <button onclick="setStatus(${r.id}, 'accepted')">قبول</button>
+                      <button onclick="setStatus(${r.id}, 'rejected')" class="secondary">رفض</button>
+                    ` : r.status === "accepted" ? `
+                      <button onclick="setStatus(${r.id}, 'completed')">إنهاء</button>
+                    ` : `<span>تمت</span>`}
+                  </div>
+                </div>
+              `).join("") || "لا توجد طلبات"}
+            </div>
+          `;
+        } else {
+          el.innerHTML = `
+            <div class="card">
+              <h3>لوحة الإدارة</h3>
+              <p>إجمالي الرحلات: <strong>${state.rides.length}</strong></p>
+              ${state.rides.map(r => `
+                <div class="row">
+                  <span>#${r.id} - ${r.client}: ${r.pickup} ← ${r.dropoff}</span>
+                  <strong>${r.status}</strong>
+                </div>
+              `).join("") || "لا توجد رحلات"}
+            </div>
+          `;
+        }
+      } else if (state.activeTab === "stats") {
+        const completed = state.rides.filter(r => r.status === "completed").length;
+        const totalEarnings = state.rides
+          .filter(r => r.status === "completed")
+          .reduce((sum, r) => sum + (r.price || 0), 0);
+        el.innerHTML = `
+          <div class="card">
+            <h3>الإحصائيات العامة</h3>
+            <p>إجمالي الرحلات: <strong>${state.rides.length}</strong></p>
+            <p>الرحلات المكتملة: <strong>${completed}</strong></p>
+            <p>إجمالي الأرباح: <strong>${totalEarnings} ر.س</strong></p>
+          </div>
+        `;
+      } else if (state.activeTab === "wallet") {
+        const available = getEarnings();
+        el.innerHTML = `
+          <div class="card">
+            <h3>المحفظة المالية</h3>
+            <p>الرصيد المتاح للسحب: <strong>${available} ر.س</strong></p>
+            <button onclick="requestWithdraw()">سحب الأرباح</button>
+            <h4 style="margin-top:16px;">طلبات السحب</h4>
+            ${state.withdrawals.map(w => `
+              <div class="row"><span>${w.amount} ر.س</span><strong>${w.status}</strong></div>
+            `).join("") || "لا توجد طلبات سحب"}
+          </div>
+        `;
+      } else if (state.activeTab === "support") {
+        el.innerHTML = `
+          <div class="card">
+            <h3>مركز الدعم الفني</h3>
+            <textarea id="supportMsg" placeholder="اكتب رسالتك هنا..."></textarea>
+            <button onclick="sendSupportTicket()">إرسال</button>
+            <h4 style="margin-top:16px;">التذاكر المحفوظة</h4>
+            ${state.tickets.map(t => `
+              <div class="row"><span>[${t.role}] ${t.msg}</span><strong>${t.status}</strong></div>
+            `).join("") || "لا توجد تذاكر"}
+          </div>
+        `;
+      }
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
