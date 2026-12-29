@@ -241,221 +241,341 @@
 </head>
 <body>
 
-  <!-- Top Bar -->
-  <header class="topbar">
-    <button class="icon-btn" id="openSettingsBtn">الإعدادات</button>
-    <div class="role-switcher">
-      <span id="roleLabel">واجهة الزبون</span>
-      <button class="switch" id="roleSwitch" data-role="rider" aria-label="تبديل الدور"></button>
-    </div>
-  </header>
-
-  <!-- Brand -->
-  <div class="brand-strip">
-    <div class="brand-badge" title="BreezeRide">
-      <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
-        <path d="M8 22h24c5 0 8-3 8-7s-3-7-7-7" stroke="#60a5fa" stroke-width="3" stroke-linecap="round"/>
-        <path d="M6 45h38c5 0 9 3 9 7" stroke="#93c5fd" stroke-width="3" stroke-linecap="round"/>
-        <path d="M12 37l5-10h28l7 8v7H12v-5z" fill="#1d4ed8" stroke="#e2e8f0" stroke-width="2"/>
-        <text x="33" y="36" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="800" font-family="Arial, sans-serif">Ride</text>
-        <circle cx="21" cy="42" r="4.5" fill="#0b0f17" stroke="#fff" stroke-width="2"/>
-        <circle cx="45" cy="42" r="4.5" fill="#0b0f17" stroke="#fff" stroke-width="2"/>
-      </svg>
-    </div>
-    <div>
-      <h1 class="brand-title">BreezeRide</h1>
-      <p class="brand-sub" id="statusSub">وضع الزبون • جاهز للطلب</p>
-    </div>
-  </div>
-
-  <!-- Settings Modal -->
-  <section class="container hidden" id="settingsPanel">
+  <!-- شاشة الدخول الإجبارية -->
+  <section id="authGate" class="container" style="padding-top:36px;">
     <div class="card">
-      <h3>الإعدادات</h3>
-      <label>العملة المعروضة</label>
-      <select id="currencySelect">
-        <option value="ر.س">ريال سعودي (ر.س)</option>
-        <option value="ر.ي">ريال يمني (ر.ي)</option>
-        <option value="$">دولار ($)</option>
-      </select>
-      <label>مسافة الرحلة الافتراضية (أميال)</label>
-      <input type="number" id="defaultMiles" min="1" max="50" value="6.4" />
-      <button class="btn btn-primary" id="saveSettingsBtn">حفظ الإعدادات</button>
-      <button class="btn btn-ghost" id="closeSettingsBtn">إغلاق</button>
+      <h3>تسجيل الدخول إلى BreezeRide</h3>
+      <p class="muted">لا يمكن استخدام التطبيق أو طلب رحلة قبل تسجيل الدخول.</p>
+
+      <button class="btn btn-primary" id="loginGoogleBtn">المتابعة عبر Google</button>
+      <button class="btn btn-ghost" id="loginFacebookBtn">المتابعة عبر Facebook</button>
+      <button class="btn btn-ghost" id="loginXBtn">المتابعة عبر X (Twitter)</button>
+
+      <hr style="border:0;border-top:1px solid var(--border);margin:16px 0;" />
+
+      <label>البريد الإلكتروني</label>
+      <input type="email" id="authEmail" placeholder="name@example.com" />
+      <label>كلمة المرور</label>
+      <input type="password" id="authPassword" placeholder="••••••••" />
+      <div class="row">
+        <button class="btn btn-ok" id="emailLoginBtn">دخول</button>
+        <button class="btn btn-ghost" id="emailSignupBtn">إنشاء حساب</button>
+      </div>
+      <p class="muted" id="authMsg"></p>
     </div>
   </section>
 
-  <!-- Main Views Container -->
-  <main class="container" id="mainViews">
-    <!-- RIDER: HOME -->
-    <section class="tab-view" data-role="rider" data-tab="home">
+  <!-- هيكل التطبيق (مخفي حتى يتم تسجيل الدخول) -->
+  <div id="appShell" class="hidden">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="icon-btn" id="openSettingsBtn">الإعدادات</button>
+      <div class="role-switcher">
+        <span id="roleLabel">واجهة الزبون</span>
+        <button class="switch" id="roleSwitch" data-role="rider" aria-label="تبديل الدور"></button>
+      </div>
+    </header>
+
+    <!-- Brand -->
+    <div class="brand-strip">
+      <div class="brand-badge" title="BreezeRide">
+        <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+          <path d="M8 22h24c5 0 8-3 8-7s-3-7-7-7" stroke="#60a5fa" stroke-width="3" stroke-linecap="round"/>
+          <path d="M6 45h38c5 0 9 3 9 7" stroke="#93c5fd" stroke-width="3" stroke-linecap="round"/>
+          <path d="M12 37l5-10h28l7 8v7H12v-5z" fill="#1d4ed8" stroke="#e2e8f0" stroke-width="2"/>
+          <text x="33" y="36" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="800" font-family="Arial, sans-serif">Ride</text>
+          <circle cx="21" cy="42" r="4.5" fill="#0b0f17" stroke="#fff" stroke-width="2"/>
+          <circle cx="45" cy="42" r="4.5" fill="#0b0f17" stroke="#fff" stroke-width="2"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">BreezeRide</h1>
+        <p class="brand-sub" id="statusSub">وضع الزبون • جاهز للطلب</p>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <section class="container hidden" id="settingsPanel">
       <div class="card">
-        <h3>طلب سيارة</h3>
-        <label>اسمك</label>
-        <input type="text" id="riderNameInput" placeholder="اكتب اسمك" />
-        <div class="row">
-          <div>
-            <label>مكان الانطلاق</label>
-            <input type="text" id="pickupInput" placeholder="مثال: خور مكسر" />
+        <h3>الإعدادات</h3>
+        <label>العملة المعروضة</label>
+        <select id="currencySelect">
+          <option value="ر.س">ريال سعودي (ر.س)</option>
+          <option value="ر.ي">ريال يمني (ر.ي)</option>
+          <option value="$">دولار ($)</option>
+        </select>
+        <label>مسافة الرحلة الافتراضية (كم / أميال)</label>
+        <input type="number" id="defaultMiles" min="1" max="50" step="0.1" value="6.4" />
+        <button class="btn btn-primary" id="saveSettingsBtn">حفظ الإعدادات</button>
+        <button class="btn btn-bad" id="logoutBtn">تسجيل الخروج</button>
+        <button class="btn btn-ghost" id="closeSettingsBtn">إغلاق</button>
+      </div>
+    </section>
+
+    <!-- Main Views Container -->
+    <main class="container" id="mainViews">
+      <!-- RIDER: HOME -->
+      <section class="tab-view" data-role="rider" data-tab="home">
+        <div class="card">
+          <h3>طلب سيارة</h3>
+          <label>الدولة والعملة</label>
+          <select id="regionSelect">
+            <option value="SA">السعودية (ر.س — 1.5 ر.س/كم)</option>
+            <option value="US">أمريكا ($ — تسعير أمريكي)</option>
+          </select>
+
+          <label>فئة السيارة</label>
+          <select id="vehicleTierSelect">
+            <option value="economy">اقتصادي (4 ركاب)</option>
+            <option value="comfort">مريح (4–5 ركاب)</option>
+            <option value="xl">واسع 7–8 أبواب (1.0 ر.س/دقيقة في السعودية)</option>
+            <option value="vip">VIP / فاخر</option>
+          </select>
+
+          <label>اسمك</label>
+          <input type="text" id="riderNameInput" placeholder="اكتب اسمك" />
+          <div class="row">
+            <div>
+              <label>مكان الانطلاق</label>
+              <input type="text" id="pickupInput" placeholder="مثال: خور مكسر" />
+            </div>
+            <div>
+              <label>الوجهة</label>
+              <input type="text" id="dropoffInput" placeholder="مثال: المطار" />
+            </div>
           </div>
-          <div>
-            <label>الوجهة</label>
-            <input type="text" id="dropoffInput" placeholder="مثال: المطار" />
-          </div>
-        </div>
-        <button class="btn btn-primary" id="requestRideBtn">إرسال طلب الرحلة</button>
-      </div>
+          <p class="muted" id="fareEstimateText" style="margin-top:10px;">التكلفة التقديرية: —</p>
+          <button class="btn btn-primary" id="requestRideBtn">متابعة للدفع وطلب الرحلة</button>
 
-      <div class="card hidden" id="riderActiveCard">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h3>حالة الرحلة الحالية</h3>
-          <span class="pill" id="riderRideStatus">بانتظار السائق</span>
-        </div>
-        <p class="muted" id="riderRideRoute"></p>
-        <div id="riderPrefsBox" class="muted"></div>
-        <div class="otp-box hidden" id="otpBox">
-          <div class="muted">أعطِ هذا الرمز للسائق لتأكيد هويتك</div>
-          <div class="otp-code" id="otpValue">0000</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- RIDER: ACTIVITY (Chart) -->
-    <section class="tab-view hidden" data-role="rider" data-tab="activity">
-      <div class="card">
-        <h3>سجل الرحلات والنشاط</h3>
-        <div class="periods" data-target="rider">
-          <button class="period-btn active" data-period="week">أسبوع</button>
-          <button class="period-btn" data-period="month">شهر</button>
-          <button class="period-btn" data-period="year">سنة</button>
-        </div>
-        <div id="riderChartSummary" class="muted" style="margin-bottom:10px;"></div>
-        <svg id="riderChart" viewBox="0 0 360 150" width="100%" style="background:#0e1522;border-radius:12px;padding:6px;"></svg>
-      </div>
-    </section>
-
-    <!-- RIDER: PROFILE -->
-    <section class="tab-view hidden" data-role="rider" data-tab="profile">
-      <div class="card">
-        <h3>الملف الشخصي للزبون</h3>
-        <div class="avatar-box">
-          <div class="avatar" id="riderAvatarPreview">👤</div>
-          <div>
-            <div id="riderRatingText">التقييم: 4.9 ★</div>
-            <label style="margin:4px 0 4px;">صورة شخصية (اختياري)</label>
-            <input type="file" id="riderPhotoInput" accept="image/*" />
-          </div>
-        </div>
-        <label>الاسم</label>
-        <input type="text" id="riderProfileName" />
-        <label>رقم الاتصال</label>
-        <input type="tel" id="riderPhoneInput" placeholder="770000000" />
-        <label>الوصف (ماذا تحب وماذا تكره)</label>
-        <textarea id="riderPrefsInput" placeholder="مثال: أحب الهدوء، أكره التدخين أو الموسيقى العالية..."></textarea>
-        <p class="muted">ملاحظة: الطلبات المعقولة التي يقدر السائق عليها (مثل إطفاء الموسيقى) تؤثر على تقييمه إذا تجاهلها، أما الطلبات المبالغ فيها فلا تُحتسب.</p>
-        <button class="btn btn-primary" id="saveRiderProfileBtn">حفظ الملف الشخصي</button>
-      </div>
-    </section>
-
-    <!-- DRIVER: ONBOARDING GATE -->
-    <section class="card hidden" id="driverGate">
-      <h3>تسجيل السائق والتحقق</h3>
-      <p class="muted">قبل بدء استقبال الطلبات، أكمل بياناتك وبيانات السيارة. قد يستغرق الاعتماد وقتاً عند كثرة السائقين.</p>
-      <label>اسم السائق</label>
-      <input type="text" id="drvRegName" />
-      <label>رقم الهاتف</label>
-      <input type="tel" id="drvRegPhone" />
-      <label>رقم لوحة السيارة</label>
-      <input type="text" id="drvRegPlate" placeholder="مثال: 4821 عدن" />
-      <div class="row">
-        <div>
-          <label>صورة السيارة (اختياري)</label>
-          <input type="file" id="drvCarPhotoInput" accept="image/*" />
-        </div>
-        <div>
-          <label>صورة شخصية (اختياري)</label>
-          <input type="file" id="drvAvatarInput" accept="image/*" />
-        </div>
-      </div>
-      <div id="drvPendingBox" class="otp-box hidden">
-        <div class="pill" style="background:rgba(234,179,8,0.2);color:#fde047;">قيد المراجعة</div>
-        <p class="muted" style="margin:8px 0;">طلبك بانتظار الموافقة بسبب كثرة السائقين.</p>
-        <button class="btn btn-ok" id="simulateApproveBtn">اعتماد الحساب الآن (للتجربة)</button>
-      </div>
-      <button class="btn btn-primary" id="submitDriverRegBtn">إرسال طلب التسجيل</button>
-    </section>
-
-    <!-- DRIVER: HOME -->
-    <section class="tab-view hidden" data-role="driver" data-tab="home">
-      <div class="map-placeholder">
-        <strong>الخريطة الحية</strong> — ستُضاف في المرحلة الأخيرة من المشروع.
-      </div>
-      <div class="card">
-        <h3>الطلبات الواردة</h3>
-        <div id="driverRequestsList"></div>
-      </div>
-      <div class="card hidden" id="driverActiveRideCard">
-        <h3>الرحلة المقبولة</h3>
-        <p id="driverActiveInfo"></p>
-        <label>أدخل رمز التحقق المكون من 4 أرقام من الزبون</label>
-        <input type="text" id="driverOtpInput" maxlength="4" placeholder="0000" />
-        <div class="row">
-          <button class="btn btn-ok" id="verifyOtpBtn">تأكيد الراكب وبدء الرحلة</button>
-          <button class="btn btn-ghost" id="completeRideBtn">إنهاء الرحلة</button>
-        </div>
-        <p class="muted" id="otpVerifyMsg"></p>
-      </div>
-    </section>
-
-    <!-- DRIVER: EARNINGS -->
-    <section class="tab-view hidden" data-role="driver" data-tab="earnings">
-      <div class="card">
-        <h3>الأرباح والنشاط</h3>
-        <div class="periods" data-target="driver">
-          <button class="period-btn active" data-period="week">أسبوع</button>
-          <button class="period-btn" data-period="month">شهر</button>
-          <button class="period-btn" data-period="year">سنة</button>
-        </div>
-        <div id="driverChartSummary" class="muted" style="margin-bottom:10px;"></div>
-        <svg id="driverChart" viewBox="0 0 360 150" width="100%" style="background:#0e1522;border-radius:12px;padding:6px;"></svg>
-      </div>
-    </section>
-
-    <!-- DRIVER: PROFILE -->
-    <section class="tab-view hidden" data-role="driver" data-tab="profile">
-      <div class="card">
-        <h3>ملف السائق والسيارة</h3>
-        <div class="avatar-box">
-          <div class="avatar" id="driverAvatarPreview">🚗</div>
-          <div>
-            <div id="driverRatingText">التقييم: 4.9 ★</div>
-            <div class="muted" id="driverPlateText">اللوحة: —</div>
+          <!-- صندوق الدفع داخل بطاقة طلب سيارة قبل تأكيد الرحلة -->
+          <div class="card hidden" id="paymentBox" style="background:var(--card-2);margin-top:12px;">
+            <h3>إتمام الدفع لحساب التطبيق</h3>
+            <p class="muted" id="paymentSummary">المبلغ المستحق: —</p>
+            <button class="btn btn-ok" id="payNowBtn">دفع الآن وتأكيد الرحلة</button>
+            <button class="btn btn-ghost" id="cancelPayBtn">إلغاء</button>
           </div>
         </div>
-        <div id="driverCarPreviewBox" style="margin-bottom:10px;"></div>
-        <label>الاسم</label>
-        <input type="text" id="driverProfileName" />
+
+        <div class="card hidden" id="riderActiveCard">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3>حالة الرحلة الحالية</h3>
+            <span class="pill" id="riderRideStatus">بانتظار السائق</span>
+          </div>
+          <p class="muted" id="riderRideRoute"></p>
+          <div id="riderPrefsBox" class="muted"></div>
+          <div class="otp-box hidden" id="otpBox">
+            <div class="muted">أعطِ هذا الرمز للسائق لتأكيد هويتك</div>
+            <div class="otp-code" id="otpValue">0000</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIDER: ACTIVITY (Chart) -->
+      <section class="tab-view hidden" data-role="rider" data-tab="activity">
+        <div class="card">
+          <h3>سجل الرحلات والنشاط</h3>
+          <div class="periods" data-target="rider">
+            <button class="period-btn active" data-period="week">أسبوع</button>
+            <button class="period-btn" data-period="month">شهر</button>
+            <button class="period-btn" data-period="year">سنة</button>
+          </div>
+          <div id="riderChartSummary" class="muted" style="margin-bottom:10px;"></div>
+          <svg id="riderChart" viewBox="0 0 360 150" width="100%" style="background:#0e1522;border-radius:12px;padding:6px;"></svg>
+        </div>
+      </section>
+
+      <!-- RIDER: PROFILE -->
+      <section class="tab-view hidden" data-role="rider" data-tab="profile">
+        <div class="card">
+          <h3>الملف الشخصي للزبون</h3>
+          <div class="avatar-box">
+            <div class="avatar" id="riderAvatarPreview">👤</div>
+            <div>
+              <div id="riderRatingText">التقييم: 4.9 ★</div>
+              <label style="margin:4px 0 4px;">صورة شخصية (اختياري)</label>
+              <input type="file" id="riderPhotoInput" accept="image/*" />
+            </div>
+          </div>
+          <label>الاسم</label>
+          <input type="text" id="riderProfileName" />
+          <label>رقم الاتصال</label>
+          <input type="tel" id="riderPhoneInput" placeholder="770000000" />
+          <label>الوصف (ماذا تحب وماذا تكره)</label>
+          <textarea id="riderPrefsInput" placeholder="مثال: أحب الهدوء، أكره التدخين أو الموسيقى العالية..."></textarea>
+          <p class="muted">ملاحظة: الطلبات المعقولة التي يقدر السائق عليها (مثل إطفاء الموسيقى) تؤثر على تقييمه إذا تجاهلها، أما الطلبات المبالغ فيها فلا تُحتسب.</p>
+          <button class="btn btn-primary" id="saveRiderProfileBtn">حفظ الملف الشخصي</button>
+        </div>
+      </section>
+
+      <!-- DRIVER: ONBOARDING GATE -->
+      <section class="card hidden" id="driverGate">
+        <h3>تسجيل السائق والتحقق</h3>
+        <p class="muted">قبل بدء استقبال الطلبات، أكمل بياناتك وبيانات السيارة. قد يستغرق الاعتماد وقتاً عند كثرة السائقين.</p>
+        <label>اسم السائق</label>
+        <input type="text" id="drvRegName" />
         <label>رقم الهاتف</label>
-        <input type="tel" id="driverProfilePhone" />
-        <label>الوصف والتفضيلات</label>
-        <textarea id="driverPrefsInput" placeholder="مثال: سيارة نظيفة، مكيفة، ألتزم بالهدوء..."></textarea>
-        <button class="btn btn-primary" id="saveDriverProfileBtn">حفظ بيانات السائق</button>
-      </div>
-    </section>
-  </main>
+        <input type="tel" id="drvRegPhone" />
+        <label>رقم لوحة السيارة</label>
+        <input type="text" id="drvRegPlate" placeholder="مثال: 4821 عدن" />
+        <div class="row">
+          <div>
+            <label>صورة السيارة (اختياري)</label>
+            <input type="file" id="drvCarPhotoInput" accept="image/*" />
+          </div>
+          <div>
+            <label>صورة شخصية (اختياري)</label>
+            <input type="file" id="drvAvatarInput" accept="image/*" />
+          </div>
+        </div>
+        <div id="drvPendingBox" class="otp-box hidden">
+          <div class="pill" style="background:rgba(234,179,8,0.2);color:#fde047;">قيد المراجعة</div>
+          <p class="muted" style="margin:8px 0;">طلبك بانتظار الموافقة بسبب كثرة السائقين.</p>
+          <button class="btn btn-ok" id="simulateApproveBtn">اعتماد الحساب الآن (للتجربة)</button>
+        </div>
+        <button class="btn btn-primary" id="submitDriverRegBtn">إرسال طلب التسجيل</button>
+      </section>
 
-  <!-- Bottom Navigation -->
-  <nav class="bottom-nav" id="bottomNav">
-    <button class="nav-btn active" data-nav="home">الرئيسية</button>
-    <button class="nav-btn" data-nav="activity" id="middleNavBtn">النشاط</button>
-    <button class="nav-btn" data-nav="profile">الملف الشخصي</button>
-  </nav>
+      <!-- DRIVER: HOME -->
+      <section class="tab-view hidden" data-role="driver" data-tab="home">
+        <div class="map-placeholder">
+          <strong>الخريطة الحية</strong> — ستُضاف في المرحلة الأخيرة من المشروع.
+        </div>
+        <div class="card">
+          <h3>الطلبات الواردة</h3>
+          <div id="driverRequestsList"></div>
+        </div>
+        <div class="card hidden" id="driverActiveRideCard">
+          <h3>الرحلة المقبولة</h3>
+          <p id="driverActiveInfo"></p>
+          <label>أدخل رمز التحقق المكون من 4 أرقام من الزبون</label>
+          <input type="text" id="driverOtpInput" maxlength="4" placeholder="0000" />
+          <div class="row">
+            <button class="btn btn-ok" id="verifyOtpBtn">تأكيد الراكب وبدء الرحلة</button>
+            <button class="btn btn-ghost" id="completeRideBtn">إنهاء الرحلة</button>
+          </div>
+          <button class="btn btn-bad" id="cancelDelayBtn">إلغاء لتأخر الزبون (+5 د) — تعويض 33.3%</button>
+          <p class="muted" id="otpVerifyMsg"></p>
+        </div>
+      </section>
+
+      <!-- DRIVER: EARNINGS -->
+      <section class="tab-view hidden" data-role="driver" data-tab="earnings">
+        <div class="card">
+          <h3>الأرباح والنشاط</h3>
+          <div class="periods" data-target="driver">
+            <button class="period-btn active" data-period="week">أسبوع</button>
+            <button class="period-btn" data-period="month">شهر</button>
+            <button class="period-btn" data-period="year">سنة</button>
+          </div>
+          <div id="driverChartSummary" class="muted" style="margin-bottom:10px;"></div>
+          <svg id="driverChart" viewBox="0 0 360 150" width="100%" style="background:#0e1522;border-radius:12px;padding:6px;"></svg>
+        </div>
+      </section>
+
+      <!-- DRIVER: PROFILE -->
+      <section class="tab-view hidden" data-role="driver" data-tab="profile">
+        <div class="card">
+          <h3>ملف السائق والسيارة</h3>
+          <div class="avatar-box">
+            <div class="avatar" id="driverAvatarPreview">🚗</div>
+            <div>
+              <div id="driverRatingText">التقييم: 4.9 ★</div>
+              <div class="muted" id="driverPlateText">اللوحة: —</div>
+            </div>
+          </div>
+          <div id="driverCarPreviewBox" style="margin-bottom:10px;"></div>
+          <label>الاسم</label>
+          <input type="text" id="driverProfileName" />
+          <label>رقم الهاتف</label>
+          <input type="tel" id="driverProfilePhone" />
+          <label>الوصف والتفضيلات</label>
+          <textarea id="driverPrefsInput" placeholder="مثال: سيارة نظيفة، مكيفة، ألتزم بالهدوء..."></textarea>
+          <button class="btn btn-primary" id="saveDriverProfileBtn">حفظ بيانات السائق</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="nav-btn active" data-nav="home">الرئيسية</button>
+      <button class="nav-btn" data-nav="activity" id="middleNavBtn">النشاط</button>
+      <button class="nav-btn" data-nav="profile">الملف الشخصي</button>
+    </nav>
+  </div>
 
   <script>
     const KEY = "breezeride_v2";
     const DAYS_AR = ["السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
 
+    const PRICING = {
+      SA: {
+        currency: "ر.س",
+        unitLabel: "كم",
+        distanceRate: 1.5,
+        tiers: {
+          economy: { name: "اقتصادي", base: 5, perMin: 0.5 },
+          comfort: { name: "مريح", base: 7, perMin: 0.7 },
+          xl:      { name: "واسع 7–8 أبواب", base: 10, perMin: 1.0 },
+          vip:     { name: "VIP", base: 15, perMin: 1.25 }
+        }
+      },
+      US: {
+        currency: "$",
+        unitLabel: "ميل",
+        distanceRate: 1.2,
+        tiers: {
+          economy: { name: "Economy", base: 2.5, perMin: 0.25 },
+          comfort: { name: "Comfort", base: 4.0, perMin: 0.35 },
+          xl:      { name: "XL (7–8 seats)", base: 6.0, perMin: 0.55 },
+          vip:     { name: "Black / VIP", base: 9.0, perMin: 0.75 }
+        }
+      }
+    };
+
+    function calcFare(region, tier, distance, minutes) {
+      const r = PRICING[region] || PRICING.SA;
+      const t = r.tiers[tier] || r.tiers.economy;
+      const total = t.base + (distance * r.distanceRate) + (minutes * t.perMin);
+      return Number(total.toFixed(2));
+    }
+
+    function cancelForRiderDelay(ride, currentState) {
+      const elapsedMinutes = (Date.now() - ride.acceptedAt) / 60000;
+      if (elapsedMinutes < 5) {
+        return { ok: false, message: "يجب مرور أكثر من 5 دقائق قبل الإلغاء بتعويض." };
+      }
+      const payout = Number((ride.fare / 3).toFixed(2)); // 33.3%
+      ride.status = "cancelled_rider_delay";
+      ride.driverPayout = payout;
+      const dayIdx = (new Date().getDay() + 1) % 7;
+      currentState.driver.earningsWeek[dayIdx] = Number(((currentState.driver.earningsWeek[dayIdx] || 0) + payout).toFixed(2));
+      return { ok: true, payout };
+    }
+
+    // التحقق من الجلسة (يتصل لاحقاً بـ Firebase أو Supabase)
+    async function requireAuth(sessionUser) {
+      const authGate = document.getElementById("authGate");
+      const appShell = document.getElementById("appShell");
+      const loggedIn = Boolean(sessionUser && sessionUser.uid);
+      authGate.classList.toggle("hidden", loggedIn);
+      appShell.classList.toggle("hidden", !loggedIn);
+      return loggedIn;
+    }
+
+    // إنشاء جلسة دفع عبر Endpoint خلفي
+    async function startCheckout({ amount, currency, region, tier, rideDraft, backendUrl }) {
+      const res = await fetch(`${backendUrl}/api/payments/create-intent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount, currency, region, tier, rideDraft })
+      });
+      if (!res.ok) throw new Error("فشل إنشاء عملية الدفع");
+      return res.json();
+    }
+
     const defaultState = {
+      sessionUser: null,
       role: "rider",
       riderTab: "home",
       driverTab: "home",
@@ -468,7 +588,7 @@
         rating: 4.9,
         photo: "",
         prefs: "أحب الهدوء، أكره التدخين.",
-        history: [1, 0, 0, 2, 0, 1, 0] // Sat..Fri
+        history: [1, 0, 0, 2, 0, 1, 0]
       },
       driver: {
         registered: false,
@@ -486,6 +606,7 @@
     };
 
     let state = loadState();
+    let pendingRideDraft = null;
 
     function loadState() {
       try {
@@ -506,6 +627,17 @@
       reader.readAsDataURL(file);
     }
 
+    function updateFareEstimate() {
+      const region = document.getElementById("regionSelect").value;
+      const tier = document.getElementById("vehicleTierSelect").value;
+      const distance = state.settings.defaultMiles;
+      const minutes = Math.max(4, Math.round(distance * 2.4));
+      const fare = calcFare(region, tier, distance, minutes);
+      const r = PRICING[region] || PRICING.SA;
+      document.getElementById("fareEstimateText").textContent =
+        `التكلفة التقديرية: ${fare} ${r.currency} (${distance} ${r.unitLabel} • ${minutes} دقيقة)`;
+    }
+
     function renderLineChart(svgId, values, labels) {
       const svg = document.getElementById(svgId);
       const max = Math.max(...values, 1);
@@ -522,31 +654,28 @@
         `<circle cx="${x}" cy="${y}" r="4" fill="#60a5fa"/><text x="${x}" y="${h + 24}" fill="#9aa6b8" font-size="10" text-anchor="middle">${labels[i]}</text>`
       ).join("");
 
-      svg.innerHTML = `
-        <polyline fill="none" stroke="#3b82f6" stroke-width="3" points="${poly}" />
-        ${dots}
-      `;
+      svg.innerHTML = `<polyline fill="none" stroke="#3b82f6" stroke-width="3" points="${poly}" />${dots}`;
     }
 
     function render() {
+      requireAuth(state.sessionUser);
+      if (!state.sessionUser) return;
+
       const isDriver = state.role === "driver";
-      const sw = document.getElementById("roleSwitch");
-      sw.dataset.role = state.role;
+      document.getElementById("roleSwitch").dataset.role = state.role;
       document.getElementById("roleLabel").textContent = isDriver ? "واجهة السائق" : "واجهة الزبون";
       document.getElementById("statusSub").textContent = isDriver ? "وضع السائق • إدارة الطلبات والأرباح" : "وضع الزبون • جاهز للطلب";
       document.getElementById("middleNavBtn").textContent = isDriver ? "الأرباح" : "النشاط";
 
-      // Settings sync
       document.getElementById("currencySelect").value = state.settings.currency;
       document.getElementById("defaultMiles").value = state.settings.defaultMiles;
+      updateFareEstimate();
 
-      // Driver gate
       const gate = document.getElementById("driverGate");
       const showGate = isDriver && !state.driver.approved;
       gate.classList.toggle("hidden", !showGate);
       document.getElementById("drvPendingBox").classList.toggle("hidden", !state.driver.registered || state.driver.approved);
 
-      // Views visibility
       const activeTab = isDriver ? state.driverTab : state.riderTab;
       document.querySelectorAll(".tab-view").forEach(el => {
         const match = !showGate && el.dataset.role === state.role && el.dataset.tab === activeTab;
@@ -559,23 +688,20 @@
         btn.classList.toggle("active", mapped === activeTab);
       });
 
-      // Rider fields
       document.getElementById("riderNameInput").value = state.rider.name || "";
       document.getElementById("riderProfileName").value = state.rider.name || "";
       document.getElementById("riderPhoneInput").value = state.rider.phone || "";
       document.getElementById("riderPrefsInput").value = state.rider.prefs || "";
       document.getElementById("riderRatingText").textContent = `التقييم: ${state.rider.rating} ★`;
-      const rAvatar = document.getElementById("riderAvatarPreview");
-      rAvatar.innerHTML = state.rider.photo ? `<img src="${state.rider.photo}" style="width:100%;height:100%;object-fit:cover;">` : "👤";
+      document.getElementById("riderAvatarPreview").innerHTML = state.rider.photo ? `<img src="${state.rider.photo}" style="width:100%;height:100%;object-fit:cover;">` : "👤";
 
-      // Active rider ride
-      const currentRide = state.rides.find(r => r.status !== "completed" && r.status !== "rejected");
+      const currentRide = state.rides.find(r => r.status === "pending" || r.status === "accepted" || r.status === "ongoing");
       const rCard = document.getElementById("riderActiveCard");
       if (currentRide) {
         rCard.classList.remove("hidden");
-        const statusMap = { pending: "بانتظار السائق", accepted: "تم القبول — بانتظار التحقق", ongoing: "الرحلة جارية" };
+        const statusMap = { pending: "بانتظار السائق (مدفوعة)", accepted: "تم القبول — بانتظار التحقق", ongoing: "الرحلة جارية" };
         document.getElementById("riderRideStatus").textContent = statusMap[currentRide.status] || currentRide.status;
-        document.getElementById("riderRideRoute").textContent = `${currentRide.riderName} • ${currentRide.pickup} ← ${currentRide.dropoff}`;
+        document.getElementById("riderRideRoute").textContent = `${currentRide.riderName} • ${currentRide.pickup} ← ${currentRide.dropoff} (${currentRide.fare} ${currentRide.currency || state.settings.currency})`;
         document.getElementById("riderPrefsBox").textContent = `تفضيلاتك المرسلة: ${currentRide.prefs || "لا توجد"}`;
         const otpBox = document.getElementById("otpBox");
         if (currentRide.status === "accepted" || currentRide.status === "ongoing") {
@@ -588,7 +714,6 @@
         rCard.classList.add("hidden");
       }
 
-      // Rider Chart
       const rMult = state.riderPeriod === "week" ? 1 : state.riderPeriod === "month" ? 4 : 48;
       const rVals = state.rider.history.map(v => v * rMult);
       const rLabels = state.riderPeriod === "week" ? DAYS_AR : state.riderPeriod === "month" ? ["أ1", "أ2", "أ3", "أ4", "أ5", "أ6", "أ7"] : ["ي", "ف", "م", "أ", "م", "ي", "يـ"];
@@ -596,7 +721,6 @@
       renderLineChart("riderChart", rVals, rLabels);
       document.querySelectorAll('.periods[data-target="rider"] .period-btn').forEach(b => b.classList.toggle("active", b.dataset.period === state.riderPeriod));
 
-      // Driver requests
       const reqBox = document.getElementById("driverRequestsList");
       const pendingRides = state.rides.filter(r => r.status === "pending");
       if (!pendingRides.length) {
@@ -605,7 +729,7 @@
         reqBox.innerHTML = pendingRides.map(r => `
           <div class="card" style="background:var(--card-2);margin-bottom:10px;">
             <div><strong>${r.riderName}</strong> — ${r.pickup} ← ${r.dropoff}</div>
-            <div class="muted" style="margin:6px 0;">${r.miles} ميل • ${r.minutes} دقيقة • <strong>${r.fare} ${state.settings.currency}</strong></div>
+            <div class="muted" style="margin:6px 0;">${r.miles} ${r.unitLabel || "كم"} • ${r.minutes} دقيقة • <strong>${r.fare} ${r.currency || state.settings.currency}</strong></div>
             <div class="muted">تفضيلات الزبون: ${r.prefs || "لا توجد"}</div>
             <div class="row">
               <button class="btn btn-ok" onclick="acceptRide('${r.id}')">قبول</button>
@@ -615,7 +739,6 @@
         `).join("");
       }
 
-      // Driver active ride
       const drvActive = state.rides.find(r => r.status === "accepted" || r.status === "ongoing");
       const drvCard = document.getElementById("driverActiveRideCard");
       if (drvActive) {
@@ -625,27 +748,56 @@
         drvCard.classList.add("hidden");
       }
 
-      // Driver Chart
       const dMult = state.driverPeriod === "week" ? 1 : state.driverPeriod === "month" ? 4 : 48;
-      const dVals = state.driver.earningsWeek.map(v => v * dMult);
-      document.getElementById("driverChartSummary").textContent = `إجمالي الدخل (${state.driverPeriod === "week" ? "أسبوع" : state.driverPeriod === "month" ? "شهر" : "سنة"}): ${dVals.reduce((a, b) => a + b, 0)} ${state.settings.currency}`;
+      const dVals = state.driver.earningsWeek.map(v => Number((v * dMult).toFixed(2)));
+      document.getElementById("driverChartSummary").textContent = `إجمالي الدخل (${state.driverPeriod === "week" ? "أسبوع" : state.driverPeriod === "month" ? "شهر" : "سنة"}): ${dVals.reduce((a, b) => a + b, 0).toFixed(2)} ${state.settings.currency}`;
       renderLineChart("driverChart", dVals, rLabels);
       document.querySelectorAll('.periods[data-target="driver"] .period-btn').forEach(b => b.classList.toggle("active", b.dataset.period === state.driverPeriod));
 
-      // Driver Profile
       document.getElementById("driverProfileName").value = state.driver.name || "";
       document.getElementById("driverProfilePhone").value = state.driver.phone || "";
       document.getElementById("driverPrefsInput").value = state.driver.prefs || "";
       document.getElementById("driverRatingText").textContent = `التقييم: ${state.driver.rating} ★`;
       document.getElementById("driverPlateText").textContent = `اللوحة: ${state.driver.plate || "—"}`;
-      const dAvatar = document.getElementById("driverAvatarPreview");
-      dAvatar.innerHTML = state.driver.avatar ? `<img src="${state.driver.avatar}" style="width:100%;height:100%;object-fit:cover;">` : "🚗";
+      document.getElementById("driverAvatarPreview").innerHTML = state.driver.avatar ? `<img src="${state.driver.avatar}" style="width:100%;height:100%;object-fit:cover;">` : "🚗";
       document.getElementById("driverCarPreviewBox").innerHTML = state.driver.carPhoto
         ? `<img src="${state.driver.carPhoto}" style="width:100%;max-height:170px;object-fit:cover;border-radius:12px;">`
         : "";
     }
 
+    // Auth Demo Handlers (تربط لاحقاً بمفاتيح Firebase/Supabase الحقيقية)
+    function completeDemoLogin(provider, label) {
+      state.sessionUser = { uid: "usr_" + Date.now(), provider, email: label };
+      saveState();
+      render();
+    }
+    document.getElementById("loginGoogleBtn").addEventListener("click", () => completeDemoLogin("google", "google-user@breezeride.app"));
+    document.getElementById("loginFacebookBtn").addEventListener("click", () => completeDemoLogin("facebook", "fb-user@breezeride.app"));
+    document.getElementById("loginXBtn").addEventListener("click", () => completeDemoLogin("x", "x-user@breezeride.app"));
+    document.getElementById("emailLoginBtn").addEventListener("click", () => {
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value.trim();
+      if (!email || !pass) { document.getElementById("authMsg").textContent = "أدخل البريد الإلكتروني وكلمة المرور."; return; }
+      completeDemoLogin("email", email);
+    });
+    document.getElementById("emailSignupBtn").addEventListener("click", () => {
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value.trim();
+      if (!email || pass.length < 6) { document.getElementById("authMsg").textContent = "أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل."; return; }
+      completeDemoLogin("email", email);
+    });
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      state.sessionUser = null;
+      saveState();
+      document.getElementById("settingsPanel").classList.add("hidden");
+      document.getElementById("mainViews").classList.remove("hidden");
+      render();
+    });
+
     // Actions
+    document.getElementById("regionSelect").addEventListener("change", updateFareEstimate);
+    document.getElementById("vehicleTierSelect").addEventListener("change", updateFareEstimate);
+
     document.getElementById("roleSwitch").addEventListener("click", () => {
       state.role = state.role === "rider" ? "driver" : "rider";
       saveState();
@@ -690,40 +842,69 @@
       });
     });
 
+    // فتح صندوق الدفع عند طلب سيارة
     document.getElementById("requestRideBtn").addEventListener("click", () => {
       const name = document.getElementById("riderNameInput").value.trim() || "زبون";
       const pickup = document.getElementById("pickupInput").value.trim();
       const dropoff = document.getElementById("dropoffInput").value.trim();
       if (!pickup || !dropoff) return alert("يرجى إدخال مكان الانطلاق والوجهة.");
 
-      state.rider.name = name;
+      const region = document.getElementById("regionSelect").value;
+      const tier = document.getElementById("vehicleTierSelect").value;
+      const r = PRICING[region] || PRICING.SA;
       const miles = state.settings.defaultMiles;
       const minutes = Math.max(4, Math.round(miles * 2.4));
-      const fare = Math.round(miles * 5 + 8);
-      const otp = String(Math.floor(1000 + Math.random() * 9000));
+      const fare = calcFare(region, tier, miles, minutes);
 
-      state.rides.unshift({
+      pendingRideDraft = {
         id: String(Date.now()),
         riderName: name,
         pickup,
         dropoff,
+        region,
+        tier,
+        unitLabel: r.unitLabel,
+        currency: r.currency,
         miles,
         minutes,
         fare,
-        otp,
+        otp: String(Math.floor(1000 + Math.random() * 9000)),
         prefs: state.rider.prefs,
-        status: "pending"
-      });
+        status: "pending",
+        paymentStatus: "unpaid"
+      };
 
-      const dayIdx = (new Date().getDay() + 1) % 7; // Sat=0
+      document.getElementById("paymentSummary").textContent =
+        `المبلغ المستحق: ${fare} ${r.currency} — (${r.tiers[tier].name})`;
+      document.getElementById("paymentBox").classList.remove("hidden");
+    });
+
+    document.getElementById("cancelPayBtn").addEventListener("click", () => {
+      pendingRideDraft = null;
+      document.getElementById("paymentBox").classList.add("hidden");
+    });
+
+    document.getElementById("payNowBtn").addEventListener("click", () => {
+      if (!pendingRideDraft) return;
+      // عند ربط خادم الدفع الحقيقي، استدعِ startCheckout() هنا
+      pendingRideDraft.paymentStatus = "paid";
+      state.rider.name = pendingRideDraft.riderName;
+      state.rides.unshift(pendingRideDraft);
+      pendingRideDraft = null;
+
+      const dayIdx = (new Date().getDay() + 1) % 7;
       state.rider.history[dayIdx] = (state.rider.history[dayIdx] || 0) + 1;
+      document.getElementById("paymentBox").classList.add("hidden");
       saveState();
       render();
     });
 
     window.acceptRide = (id) => {
       const r = state.rides.find(x => x.id === id);
-      if (r) r.status = "accepted";
+      if (r) {
+        r.status = "accepted";
+        r.acceptedAt = Date.now();
+      }
       saveState();
       render();
     };
@@ -754,15 +935,25 @@
       if (!r) return;
       r.status = "completed";
       const dayIdx = (new Date().getDay() + 1) % 7;
-      state.driver.earningsWeek[dayIdx] = (state.driver.earningsWeek[dayIdx] || 0) + r.fare;
+      state.driver.earningsWeek[dayIdx] = Number(((state.driver.earningsWeek[dayIdx] || 0) + r.fare).toFixed(2));
       document.getElementById("driverOtpInput").value = "";
       document.getElementById("otpVerifyMsg").textContent = "";
       saveState();
       render();
     });
 
+    document.getElementById("cancelDelayBtn").addEventListener("click", () => {
+      const r = state.rides.find(x => x.status === "accepted" || x.status === "ongoing");
+      if (!r) return;
+      const res = cancelForRiderDelay(r, state);
+      document.getElementById("otpVerifyMsg").textContent = res.ok
+        ? `تم الإلغاء لتأخر الزبون وتحويل ${res.payout} ${r.currency || state.settings.currency} (33.3%) دون المساس بالتقييم.`
+        : res.message;
+      saveState();
+      render();
+    });
+
     // Photos
-    readFileAsDataUrl;
     document.getElementById("riderPhotoInput").addEventListener("change", e => readFileAsDataUrl(e.target, url => { state.rider.photo = url; saveState(); render(); }));
     document.getElementById("drvCarPhotoInput").addEventListener("change", e => readFileAsDataUrl(e.target, url => { state.driver.carPhoto = url; saveState(); render(); }));
     document.getElementById("drvAvatarInput").addEventListener("change", e => readFileAsDataUrl(e.target, url => { state.driver.avatar = url; saveState(); render(); }));
@@ -808,5 +999,3 @@
   </script>
 </body>
 </html>
-
-            
