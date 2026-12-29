@@ -997,5 +997,19 @@
     }
     render();
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://oqmoitqadmwwowfwlef.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'Publishable key';
+  const CURRENT_USER_ID = '764a1bae-d01b-449c-94b2-fc90290d653b';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  async function testConnection() {
+    const { data, error } = await sb.from('users').select('*').eq('id', CURRENT_USER_ID).single();
+    if (error) console.error('Connection error:', error);
+    else console.log('Connected:', data);
+  }
+  testConnection();
+</script>
 </body>
 </html>
+
